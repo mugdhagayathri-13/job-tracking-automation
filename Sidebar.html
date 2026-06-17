@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body { font-family: Arial, sans-serif; font-size: 13px; padding: 10px; color: #222; }
+      label { display: block; font-weight: bold; margin: 10px 0 4px; }
+      textarea { width: 100%; box-sizing: border-box; height: 200px; resize: vertical; }
+      input[type=text] { width: 100%; box-sizing: border-box; padding: 5px; }
+      button { margin-top: 12px; padding: 8px 14px; cursor: pointer; }
+      button:disabled { opacity: 0.5; cursor: default; }
+      #status { margin-top: 12px; font-size: 12px; white-space: pre-wrap; }
+      .ok { color: #1a7f37; } .err { color: #b00020; } .busy { color: #7a5c00; }
+    </style>
+  </head>
+  <body>
+    <label for="jd">Job description</label>
+    <textarea id="jd" placeholder="Paste the full job description text here..."></textarea>
+    <label for="link">Apply link</label>
+    <input type="text" id="link" placeholder="https://...">
+    <button id="addBtn" onclick="submitApp()">Add to tracker</button>
+    <div id="status"></div>
+    <script>
+      function submitApp() {
+        var jd = document.getElementById('jd').value;
+        var link = document.getElementById('link').value;
+        var status = document.getElementById('status');
+        var btn = document.getElementById('addBtn');
+        if (!jd.trim()) { status.className = 'err'; status.textContent = 'Please paste the job description first.'; return; }
+        btn.disabled = true; status.className = 'busy'; status.textContent = 'Reading the posting and adding the row...';
+        google.script.run
+          .withSuccessHandler(function (r) {
+            btn.disabled = false;
+            if (r.ok) {
+              status.className = 'ok'; status.textContent = '\u2713 ' + r.message;
+              document.getElementById('jd').value = ''; document.getElementById('link').value = '';
+            } else { status.className = 'err'; status.textContent = r.message; }
+          })
+          .withFailureHandler(function (e) { btn.disabled = false; status.className = 'err'; status.textContent = 'Error: ' + e.message; })
+          .addApplication(jd, link);
+      }
+    </script>
+  </body>
+</html>
